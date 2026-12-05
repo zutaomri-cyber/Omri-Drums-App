@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>סטליסט מתופף</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="סטליסט">
+<meta name="theme-color" content="#0d0f12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<style>
+/* VOICE everyday, a stage tool
+   IDEA a taped-down set list next to the hi-hat: big, dark, one glance
+   PICTURE the song structure itself as a stack of coloured bar-boxes, breaks in red hazard tape
+   COLOUR near-black stage ground, white ink, one yellow for the beat, red for breaks, one hue per section type
+   TYPE system sans (offline), heavy weights for names and BPM
+   LAYOUT portrait iPad: sticky header with BPM and click, boxes fill the width, fixed bottom bar for next song */
+:root{color-scheme:dark;--bg:#0d0f12;--panel:#171a1f;--panel2:#20242b;--ink:#f3f3ef;--mute:#9aa1aa;--line:#2b3038;--beat:#ffd23f;--brk:#ff3b30;--brk2:#c4170d;
+--intro:#2bb3a3;--verse:#4a86ff;--chorus:#f2a516;--bridge:#a06bff;--cpart:#ee5a9a;--inst:#40c463;--outro:#8a919c}
+:root.light{color-scheme:light;--bg:#f2f1ec;--panel:#ffffff;--panel2:#f6f5f0;--ink:#121316;--mute:#5b616a;--line:#d9d8d0;--beat:#e0a800}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--panel2);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600}
+button:active{transform:scale(.97)}
+button.pri{background:var(--ink);color:var(--bg)}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button.danger{background:transparent;border:1px solid var(--brk);color:var(--brk)}
+button.armed{background:var(--brk);color:#fff}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;width:100%}
+textarea{resize:vertical;min-height:44px}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+.wrap{max-width:900px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) max(4vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 110px) max(4vw,16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0}
+h2{font-size:22px;margin:28px 0 12px}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.top{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.list{display:grid;gap:10px}
+.item{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;min-height:64px}
+.item .n{font-size:22px;font-weight:800;color:var(--mute);width:1.6em;text-align:center;font-variant-numeric:tabular-nums}
+.item .t{font-size:21px;font-weight:700;flex:1}
+.item .b{font-size:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.item .b small{font-size:12px;color:var(--mute);font-weight:600}
+.seg{display:flex;align-items:center;gap:8px;color:var(--beat);font-weight:800;padding:0 18px;margin:-4px 0;font-size:15px}
+.seg::before{content:"";width:3px;height:18px;background:var(--beat);border-radius:2px}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+/* song screen */
+.head{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 10px) max(4vw,16px,env(safe-area-inset-right,0px)) 12px max(4vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);transition:background .06s}
+.head.f1{background:color-mix(in srgb,var(--beat) 38%,var(--bg))}
+.head.f{background:color-mix(in srgb,var(--beat) 12%,var(--bg))}
+.hin{max-width:900px;margin:0 auto}
+.hrow{display:flex;gap:12px;align-items:center}
+.pos{font-size:15px;color:var(--mute);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stitle{font-size:clamp(26px,4.4vw,38px);font-weight:800;line-height:1.08;letter-spacing:-.02em;flex:1}
+.metro{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;margin-top:10px}
+.bpm{font-size:clamp(52px,9vw,76px);font-weight:900;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.bpm small{display:block;font-size:13px;font-weight:700;color:var(--mute);letter-spacing:0;margin-top:4px}
+.dots{display:flex;gap:10px;justify-content:center;align-items:center}
+.dot{width:clamp(26px,5vw,40px);aspect-ratio:1;border-radius:50%;border:3px solid var(--line);transition:background .05s}
+.dot.on{background:var(--beat);border-color:var(--beat)}
+.dot.on.a{box-shadow:0 0 0 5px color-mix(in srgb,var(--beat) 35%,transparent)}
+.mctl{display:grid;gap:6px;justify-items:stretch}
+.play{min-width:150px;min-height:58px;font-size:20px;background:var(--beat);color:#111;border-radius:14px}
+.play.stop{background:var(--brk);color:#fff}
+.mopts{display:flex;gap:6px}
+.mopts button{min-height:36px;padding:4px 10px;font-size:14px;flex:1;white-space:nowrap}
+.mopts button.sel{background:var(--ink);color:var(--bg)}
+.mcount{font-size:14px;color:var(--mute);text-align:center;min-height:20px;font-weight:700}
+.next{margin-top:8px;font-size:15px;color:var(--mute)}
+.next b{color:var(--ink)}
+.gnote{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:12px 16px;font-size:18px;margin:16px 0 4px;white-space:pre-wrap}
+.boxes{display:grid;gap:12px;margin-top:16px}
+.box{--c:var(--mute);background:color-mix(in srgb,var(--c) 15%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-inline-start:10px solid var(--c);border-radius:14px;overflow:hidden}
+.mono .box{--c:var(--mute)!important}
+.bin{padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline}
+.btype{font-size:14px;font-weight:800;color:var(--c);grid-column:1/-1}
+.mono .btype{color:var(--mute)}
+.bname{font-size:clamp(24px,3.8vw,30px);font-weight:800;line-height:1.15}
+.bars{font-size:clamp(22px,3.4vw,28px);font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars small{font-size:14px;font-weight:700;color:var(--mute)}
+.bnote{grid-column:1/-1;font-size:19px;margin-top:4px;white-space:pre-wrap}
+.box.here{outline:4px solid var(--beat);outline-offset:2px}
+.brk{background:repeating-linear-gradient(-45deg,var(--brk) 0 16px,var(--brk2) 16px 32px);color:#fff;padding:10px 18px;font-size:22px;font-weight:900;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.brk span{font-weight:700;font-size:19px}
+.segend{margin-top:14px;border:3px solid var(--beat);border-radius:14px;padding:14px 18px;font-size:22px;font-weight:800;color:var(--beat);text-align:center}
+.foot{position:fixed;inset:auto 0 0 0;z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px max(4vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(4vw,16px,env(safe-area-inset-left,0px))}
+.foot .fin{max-width:900px;margin:0 auto;display:flex;gap:10px}
+.foot button{min-height:60px;font-size:19px}
+.foot .nx{flex:1;background:var(--ink);color:var(--bg);font-size:22px}
+/* edit */
+.ed{background:var(--panel);border:2px dashed var(--beat);border-radius:14px;padding:14px;display:grid;gap:10px}
+.ed .g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.ed .tools{display:flex;gap:6px;flex-wrap:wrap}
+.ed .tools button{min-height:40px;padding:6px 12px;font-size:15px}
+.chk{display:flex;gap:8px;align-items:center;font-size:16px;color:var(--ink);margin:0}
+.chk input{width:22px;height:22px}
+.edbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.empty{padding:30px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+@media(max-width:600px){.metro{grid-template-columns:auto 1fr}.mctl{grid-column:1/-1}.play{min-width:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const TYPES=[['intro','פתיח'],['verse','בית'],['chorus','פזמון'],['bridge','גשר'],['cpart','סי-פארט'],['inst','אינסטרומנטלי'],['outro','סיום']];
+const TN=Object.fromEntries(TYPES);
+const KEY='drum-setlist-v1';
+const uid=()=>Math.random().toString(36).slice(2,10);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+
+function sec(type,name,bars,note,brk){return {id:uid(),type,name,bars:bars||'',note:note||'',brk:brk?{on:true,pos:brk[0],note:brk[1]||''}:{on:false,pos:'end',note:''}}}
+function sample(){
+  const a={id:uid(),title:'רוק בדרך',bpm:128,sig:4,note:'מקלות 5B. סולן סופר 4 לפני הפתיח.',sections:[
+    sec('intro','פתיח',4,'גיטרה בלבד. נכנס בתיבה 4 עם פיל על הטומים'),
+    sec('verse','בית 1',8,'היי-האט סגור, קיק על 1 ו-3'),
+    sec('chorus','פזמון 1',8,'ריים פתוח, קראש על 1',['end','עצירה על 4, כולם יחד']),
+    sec('verse','בית 2',8,''),
+    sec('chorus','פזמון 2',8,'כמו פזמון 1'),
+    sec('bridge','גשר',4,'חצי טמפו, טום רצפה'),
+    sec('chorus','פזמון אחרון',16,'פעמיים'),
+    sec('outro','סיום',2,'קראש וחנק ביחד עם הבס')]};
+  const b={id:uid(),title:'Midnight Drive',bpm:96,sig:4,note:'',sections:[
+    sec('intro','Intro',8,'רק בס ותופים, ריים'),
+    sec('verse','Verse','','קרוס סטיק'),
+    sec('chorus','Chorus',8,'סנר מלא',['start','2 תיבות שקט, כולם נכנסים יחד']),
+    sec('cpart','C Part',8,'טומים בלבד'),
+    sec('inst','סולו גיטרה',16,'להוריד ווליום'),
+    sec('outro','Outro',4,'פייד-אאוט')]};
+  const c={id:uid(),title:'בלדה לים',bpm:72,sig:4,note:'מברשות עד הפזמון השני',sections:[
+    sec('intro','פתיח',4,'פסנתר בלבד, לא מנגן'),
+    sec('verse','בית',8,'מברשות'),
+    sec('chorus','פזמון',8,'מעבר למקלות בסוף',['end','פרמטה על הקראש']),
+    sec('outro','סיום','','')]};
+  const d={id:uid(),title:'Shuffle Blues',bpm:112,sig:4,note:'',sections:[
+    sec('intro','פתיח',4,'פיל קצר ונכנסים'),
+    sec('verse','בית',12,'שאפל על הריים'),
+    sec('inst','סולו',24,''),
+    sec('outro','סיום',4,'',['end','סטופ על 1'])]};
+  const lib={};[a,b,c,d].forEach(s=>lib[s.id]=s);
+  const inShow=(s,segue)=>Object.assign(clone(s),{id:uid(),libId:s.id,segue:!!segue});
+  return {v:1,sample:true,library:lib,shows:[{id:uid(),name:'הופעה בבר השכונתי',date:'2026-12-18',songs:[inShow(a,true),inShow(b),inShow(c),inShow(d)]}],
+    set:{light:false,mono:false,mode:'count',bars:4,sound:true}};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.shows)S=sample();
+S.set=Object.assign({light:false,mono:false,mode:'count',bars:4,sound:true},S.set||{});
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)}
+function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+let V={s:'home',show:null,i:0,lib:null,edit:false,ord:false,q:'',here:-1};
+const app=document.getElementById('app');
+const getShow=()=>S.shows.find(x=>x.id===V.show);
+function curSong(){if(V.lib)return S.library[V.lib];const sh=getShow();return sh&&sh.songs[V.i]}
+function syncLib(song){if(V.lib)return;const id=song.libId||(song.libId=uid());const c=clone(song);delete c.segue;delete c.libId;c.id=id;S.library[id]=c}
+
+/* ---------- metronome ---------- */
+const M={ctx:null,on:false,timer:null,n:0,total:0,next:0,spb:.5,sig:4,gen:0};
+function audio(){
+  if(!M.ctx){const AC=window.AudioContext||window.webkitAudioContext;M.ctx=new AC();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+  if(M.ctx.state!=='running')M.ctx.resume();return M.ctx}
+function click(t,acc){const c=M.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1760:1100;o.type='square';
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(acc?.5:.3,t+.002);g.gain.exponentialRampToValueAtTime(0.0001,t+.05);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+.06)}
+function mStart(song){
+  const c=audio();M.on=true;M.gen++;M.n=0;M.sig=+song.sig||4;M.spb=60/(+song.bpm||100);
+  M.total=S.set.mode==='count'?S.set.bars*M.sig:Infinity;M.next=c.currentTime+.1;
+  clearInterval(M.timer);M.timer=setInterval(tick,25);tick();paintM()}
+function tick(){
+  const c=M.ctx,g=M.gen;
+  while(M.on&&M.next<c.currentTime+.12){
+    if(M.n>=M.total){clearInterval(M.timer);M.timer=null;setTimeout(()=>{if(M.gen===g)mStop()},Math.max(0,(M.next-c.currentTime)*1000));return}
+    const beat=M.n%M.sig,bar=Math.floor(M.n/M.sig);
+    if(S.set.sound)click(M.next,beat===0);
+    setTimeout(()=>{if(M.gen===g&&M.on)flash(beat,bar)},Math.max(0,(M.next-c.currentTime)*1000));
+    M.n++;M.next+=M.spb}}
+function mStop(){M.on=false;M.gen++;clearInterval(M.timer);M.timer=null;paintM()}
+function flash(beat,bar){
+  document.querySelectorAll('.dot').forEach((d,k)=>{d.classList.toggle('on',k===beat);d.classList.toggle('a',k===0&&beat===0)});
+  const h=document.querySelector('.head');if(h){h.classList.remove('f','f1');void h.offsetWidth;h.classList.add(beat===0?'f1':'f');setTimeout(()=>h.classList.remove('f','f1'),110)}
+  const mc=document.getElementById('mcount');if(mc)mc.textContent=S.set.mode==='count'?'תיבה '+(bar+1)+' מתוך '+S.set.bars:'תיבה '+(bar+1)}
+function paintM(){
+  const p=document.getElementById('play');if(!p)return;
+  p.textContent=M.on?'עצור':(S.set.mode==='count'?'ספירה '+S.set.bars:'קליק רציף');p.classList.toggle('stop',M.on);
+  if(!M.on){document.querySelectorAll('.dot').forEach(d=>d.classList.remove('on','a'));const mc=document.getElementById('mcount');if(mc)mc.textContent=''}}
+let wl=null;
+async function wake(on){try{if(on&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){wl.release();wl=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&V.s==='song')wake(true)});
+
+/* ---------- screens ---------- */
+function render(){
+  document.documentElement.classList.toggle('light',!!S.set.light);
+  document.body.classList.toggle('mono',!!S.set.mono);
+  if(V.s!=='song'){mStop();wake(false)}
+  app.innerHTML=V.s==='home'?home():V.s==='show'?showScr():V.s==='pick'?pick():V.s==='lib'?libScr():songScr();
+  if(V.s==='song')wake(true);
+  paintM()}
+
+function home(){
+  const shows=[...S.shows].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  return `<div class="wrap">
+  <div class="top"><h1>ההופעות שלי</h1><button class="pri" data-a="newShow">+ הופעה חדשה</button></div>
+  <div class="list">${shows.length?shows.map(sh=>`<div class="item" data-a="openShow" data-id="${sh.id}">
+    <div class="t">${esc(sh.name)}<div class="small muted">${fmtDate(sh.date)} · ${sh.songs.length} שירים</div></div>
+    ${V.edit?`<button class="danger" data-a="delShow" data-id="${sh.id}">מחק</button>`:'<span class="muted" style="font-size:26px">‹</span>'}</div>`).join(''):'<div class="empty">אין עדיין הופעות. לחץ "הופעה חדשה".</div>'}</div>
+  <div class="row" style="margin-top:12px"><button class="ghost" data-a="editHome">${V.edit?'סיום עריכה':'עריכת רשימה'}</button><button class="ghost" data-a="lib">ספריית שירים (${Object.keys(S.library).length})</button></div>
+  <h2>הגדרות</h2>
+  <div class="card list">
+    <div class="row"><span class="sp">מסך</span><div class="mopts" style="min-width:220px"><button class="${!S.set.light?'sel':''}" data-a="set" data-k="light" data-v="0">כהה</button><button class="${S.set.light?'sel':''}" data-a="set" data-k="light" data-v="1">בהיר</button></div></div>
+    <div class="row"><span class="sp">צבעי חלקים</span><div class="mopts" style="min-width:220px"><button class="${!S.set.mono?'sel':''}" data-a="set" data-k="mono" data-v="0">לפי סוג</button><button class="${S.set.mono?'sel':''}" data-a="set" data-k="mono" data-v="1">אחיד</button></div></div>
+    <div class="row"><span class="sp">תיבות בספירה</span><div class="mopts" style="min-width:220px">${[1,2,4,8].map(n=>`<button class="${S.set.bars===n?'sel':''}" data-a="set" data-k="bars" data-v="${n}">${n}</button>`).join('')}</div></div>
+  </div>
+  <h2>גיבוי</h2>
+  <div class="card"><div class="row"><button data-a="export">ייצוא לקובץ</button><button data-a="import">ייבוא מקובץ</button><input type="file" id="imp" accept=".json,application/json" hidden></div>
+  <div class="small muted" style="margin-top:8px">הנתונים נשמרים רק על המכשיר הזה. כדאי לייצא גיבוי מדי פעם.</div></div>
+  ${S.sample?'<p class="note">ההופעה והשירים כאן הם דוגמה. אפשר למחוק אותם ב"עריכת רשימה".</p>':''}
+  </div>`}
+
+function showScr(){
+  const sh=getShow();if(!sh){V.s='home';return home()}
+  const rows=sh.songs.map((s,i)=>`<div class="item" data-a="${V.ord?'':'openSong'}" data-i="${i}">
+    <span class="n">${i+1}</span><span class="t">${esc(s.title)||'<span class="muted">ללא שם</span>'}</span>
+    ${V.ord?`<button data-a="mv" data-i="${i}" data-d="-1" ${i?'':'disabled'}>▲</button><button data-a="mv" data-i="${i}" data-d="1" ${i<sh.songs.length-1?'':'disabled'}>▼</button><button class="danger" data-a="rmSong" data-i="${i}">הסר</button>`
+    :`<span class="b">${esc(s.bpm)} <small>BPM</small></span>`}</div>
+    ${i<sh.songs.length-1?(V.ord?`<label class="chk" style="padding:0 18px"><input type="checkbox" data-a="segue" data-i="${i}" ${s.segue?'checked':''}> מעבר ישר לשיר הבא</label>`:s.segue?'<div class="seg">מעבר ישר</div>':''):''}`).join('');
+  return `<div class="wrap">
+  <div class="row" style="margin-bottom:14px"><button class="ghost" data-a="home">→ הופעות</button></div>
+  ${V.ord?`<div class="form card" style="margin-bottom:16px"><div><label>שם ההופעה</label><input data-sf="name" value="${esc(sh.name)}"></div><div><label>תאריך</label><input type="date" data-sf="date" value="${esc(sh.date)}"></div></div>`
+  :`<div class="top"><div><h1>${esc(sh.name)}</h1><div class="muted" style="margin-top:6px">${fmtDate(sh.date)} · ${sh.songs.length} שירים</div></div></div>`}
+  <div class="list">${rows||'<div class="empty">אין עדיין שירים בהופעה.</div>'}</div>
+  <div class="row" style="margin-top:14px"><button class="pri" data-a="pick">+ הוסף שיר</button><span class="sp"></span><button class="ghost" data-a="ord">${V.ord?'סיום':'עריכה וסידור'}</button></div>
+  ${sh.songs.length&&!V.ord?`<div class="foot"><div class="fin"><button class="nx" data-a="openSong" data-i="0">התחל מהשיר הראשון ←</button></div></div>`:''}
+  </div>`}
+
+function pick(){
+  const sh=getShow(),have=new Set(sh.songs.map(s=>s.libId)),q=V.q.trim().toLowerCase();
+  const songs=Object.values(S.library).filter(s=>!q||s.title.toLowerCase().includes(q)).sort((a,b)=>a.title.localeCompare(b.title,'he'));
+  return `<div class="wrap">
+  <div class="row" style="margin-bottom:14px"><button class="ghost" data-a="back">→ חזרה להופעה</button></div>
+  <div class="top"><h1>הוספת שיר</h1><button class="pri" data-a="newSong">+ שיר חדש</button></div>
+  <input id="q" placeholder="חיפוש בספרייה" value="${esc(V.q)}" style="margin-bottom:12px">
+  <div class="list">${songs.map(s=>`<div class="item" data-a="addLib" data-id="${s.id}"><span class="t">${esc(s.title)}${have.has(s.id)?' <span class="small muted">(כבר בהופעה)</span>':''}</span><span class="b">${esc(s.bpm)} <small>BPM</small></span><span class="b muted">+</span></div>`).join('')||'<div class="empty">לא נמצאו שירים.</div>'}</div>
+  </div>`}
+
+function libScr(){
+  const songs=Object.values(S.library).sort((a,b)=>a.title.localeCompare(b.title,'he'));
+  return `<div class="wrap">
+  <div class="row" style="margin-bottom:14px"><button class="ghost" data-a="home">→ הופעות</button></div>
+  <div class="top"><h1>ספריית שירים</h1><button class="pri" data-a="newLib">+ שיר חדש</button></div>
+  <div class="list">${songs.map(s=>`<div class="item" data-a="openLib" data-id="${s.id}"><span class="t">${esc(s.title)||'ללא שם'}<div class="small muted">${s.sections.length} חלקים</div></span>
+  ${V.edit?`<button class="danger" data-a="delLib" data-id="${s.id}">מחק</button>`:`<span class="b">${esc(s.bpm)} <small>BPM</small></span>`}</div>`).join('')||'<div class="empty">הספרייה ריקה.</div>'}</div>
+  <div class="row" style="margin-top:12px"><button class="ghost" data-a="editHome">${V.edit?'סיום':'מחיקת שירים'}</button></div>
+  <p class="note">שינוי בספרייה לא משנה הופעות קיימות. הוא ישמש כשתוסיף את השיר להופעה הבאה.</p>
+  </div>`}
+
+function songScr(){
+  const s=curSong();if(!s){V.s=V.lib?'lib':'show';V.lib=null;return V.s==='lib'?libScr():showScr()}
+  const sh=V.lib?null:getShow(),n=sh?sh.songs.length:0,nx=sh&&sh.songs[V.i+1];
+  const head=`<div class="head"><div class="hin">
+    <div class="hrow"><span class="stitle">${esc(s.title)||'ללא שם'}</span>${sh?`<span class="pos">${V.i+1} / ${n}</span>`:''}</div>
+    <div class="metro">
+      <div class="bpm">${esc(s.bpm)}<small>BPM · ${esc(s.sig||4)}/4</small></div>
+      <div><div class="dots">${Array.from({length:+s.sig||4},()=>'<span class="dot"></span>').join('')}</div><div class="mcount" id="mcount"></div></div>
+      <div class="mctl"><button class="play" id="play" data-a="metro"></button>
+        <div class="mopts"><button class="${S.set.mode==='count'?'sel':''}" data-a="set" data-k="mode" data-v="count">${S.set.bars} תיבות</button><button class="${S.set.mode==='loop'?'sel':''}" data-a="set" data-k="mode" data-v="loop">רציף</button><button class="${S.set.sound?'sel':''}" data-a="set" data-k="sound" data-v="${S.set.sound?0:1}">${S.set.sound?'צליל פועל':'ללא צליל'}</button></div></div>
+    </div>
+    ${nx?`<div class="next">הבא: <b>${esc(nx.title)}</b> · ${esc(nx.bpm)} BPM${s.segue?' · <b style="color:var(--beat)">מעבר ישר</b>':''}</div>`:sh?'<div class="next">שיר אחרון בהופעה</div>':'<div class="next">עריכה בספרייה</div>'}
+  </div></div>`;
+  let body;
+  if(V.edit){
+    body=`<div class="ed" style="margin-top:16px">
+      <div class="g"><div><label>שם השיר</label><input data-f="title" value="${esc(s.title)}"></div>
+      <div><label>BPM</label><div class="row" style="flex-wrap:nowrap"><input type="number" inputmode="numeric" min="30" max="300" data-f="bpm" value="${esc(s.bpm)}"><button data-a="tap" style="white-space:nowrap">טאפ</button></div></div>
+      <div><label>משקל</label><select data-f="sig">${[2,3,4,5,6,7].map(k=>`<option value="${k}" ${+s.sig===k?'selected':''}>${k}/4</option>`).join('')}</select></div></div>
+      <div><label>הערה כללית לשיר</label><textarea data-f="note" rows="2">${esc(s.note)}</textarea></div>
+      ${sh&&nx?`<label class="chk"><input type="checkbox" data-f="segue" ${s.segue?'checked':''}> מעבר ישר לשיר הבא</label>`:''}
+    </div>
+    <div class="boxes">${s.sections.map((x,k)=>edBox(x,k,s.sections.length)).join('')}</div>
+    <div class="edbar"><button class="pri" data-a="addSec">+ הוסף חלק</button></div>`;
+  }else{
+    body=`${s.note?`<div class="gnote">${esc(s.note)}</div>`:''}
+    <div class="boxes">${s.sections.map((x,k)=>box(x,k)).join('')||'<div class="empty">אין עדיין מבנה. לחץ "עריכה" כדי להוסיף חלקים.</div>'}</div>
+    ${s.segue&&nx?`<div class="segend">מעבר ישר ל${esc(nx.title)} · ${esc(nx.bpm)} BPM</div>`:''}`;
+  }
+  const foot=`<div class="foot"><div class="fin">
+    <button class="ghost" data-a="back">→ ${V.lib?'ספרייה':'רשימה'}</button>
+    <button class="${V.edit?'pri':'ghost'}" data-a="edit">${V.edit?'שמור':'עריכה'}</button>
+    ${nx&&!V.edit?`<button class="nx" data-a="go" data-d="1">השיר הבא ←</button>`:'<span class="sp"></span>'}
+  </div></div>`;
+  return head+`<div class="wrap" style="padding-top:0">${body}</div>`+foot}
+
+function box(x,k){
+  const b=x.brk&&x.brk.on?`<div class="brk">ברייק <span>${esc(x.brk.note)}</span></div>`:'';
+  return `<div class="box${V.here===k?' here':''}" style="--c:var(--${x.type})" data-a="here" data-k="${k}">
+    ${x.brk&&x.brk.on&&x.brk.pos==='start'?b:''}
+    <div class="bin"><span class="btype">${x.name&&x.name.trim()!==TN[x.type]?TN[x.type]:''}</span><span class="bname">${esc(x.name)||TN[x.type]}</span>
+    <span class="bars">${x.bars?esc(x.bars)+' <small>תיבות</small>':''}</span>
+    ${x.note?`<div class="bnote">${esc(x.note)}</div>`:''}</div>
+    ${x.brk&&x.brk.on&&x.brk.pos!=='start'?b:''}</div>`}
+
+function edBox(x,k,n){
+  return `<div class="box" style="--c:var(--${x.type})"><div class="ed" style="border:0;border-radius:0;background:transparent">
+    <div class="g"><div><label>סוג החלק</label><select data-sf2="type" data-k="${k}">${TYPES.map(([v,t])=>`<option value="${v}" ${x.type===v?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div><label>שם (חופשי)</label><input data-sf2="name" data-k="${k}" value="${esc(x.name)}" placeholder="${TN[x.type]}"></div>
+    <div><label>תיבות</label><input type="number" inputmode="numeric" min="0" data-sf2="bars" data-k="${k}" value="${esc(x.bars)}" placeholder="לא חובה"></div></div>
+    <div><label>הערה על התפקיד</label><textarea rows="2" data-sf2="note" data-k="${k}">${esc(x.note)}</textarea></div>
+    <div class="g" style="align-items:end"><label class="chk"><input type="checkbox" data-sf2="brk.on" data-k="${k}" ${x.brk.on?'checked':''}> יש ברייק</label>
+    ${x.brk.on?`<div><label>מיקום הברייק</label><select data-sf2="brk.pos" data-k="${k}"><option value="start" ${x.brk.pos==='start'?'selected':''}>בתחילת החלק</option><option value="end" ${x.brk.pos!=='start'?'selected':''}>בסוף החלק</option></select></div>
+    <div><label>הערה לברייק</label><input data-sf2="brk.note" data-k="${k}" value="${esc(x.brk.note)}" placeholder="למשל: עצירה על 4"></div>`:''}</div>
+    <div class="tools"><button data-a="secMv" data-k="${k}" data-d="-1" ${k?'':'disabled'}>▲ למעלה</button><button data-a="secMv" data-k="${k}" data-d="1" ${k<n-1?'':'disabled'}>▼ למטה</button><button data-a="secDup" data-k="${k}">שכפל</button><button class="danger" data-a="secDel" data-k="${k}">מחק</button></div>
+  </div></div>`}
+
+/* ---------- actions ---------- */
+let armed=null,taps=[];
+function confirmTap(btn,key){if(armed===key)return true;armed=key;document.querySelectorAll('.armed').forEach(b=>b.classList.remove('armed'));btn.classList.add('armed');btn.textContent='בטוח? לחץ שוב';setTimeout(()=>{if(armed===key){armed=null;btn.classList.remove('armed');btn.textContent='מחק'}},3000);return false}
+function newSongObj(){return {id:uid(),title:'',bpm:120,sig:4,note:'',sections:[sec('intro','פתיח',4,''),sec('verse','בית 1','',''),sec('chorus','פזמון 1','','')]}}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el||!el.dataset.a)return;
+  if(el.tagName==='INPUT')return;
+  const a=el.dataset.a,sh=getShow(),s=V.s==='song'?curSong():null;
+  e.stopPropagation();
+  switch(a){
+  case 'home':V={s:'home',edit:false,q:'',here:-1};break;
+  case 'newShow':{const ns={id:uid(),name:'הופעה חדשה',date:today(),songs:[]};S.shows.push(ns);V={s:'show',show:ns.id,ord:true,q:'',here:-1};break}
+  case 'openShow':V={s:'show',show:el.dataset.id,ord:false,q:'',here:-1};break;
+  case 'editHome':V.edit=!V.edit;break;
+  case 'delShow':if(!confirmTap(el,'s'+el.dataset.id))return;S.shows=S.shows.filter(x=>x.id!==el.dataset.id);break;
+  case 'lib':V={s:'lib',edit:false,q:'',here:-1};break;
+  case 'set':{const k=el.dataset.k,v=el.dataset.v;S.set[k]=k==='bars'?+v:k==='mode'?v:v==='1';if(k==='mode'||k==='bars')mStop();break}
+  case 'export':doExport();return;
+  case 'import':document.getElementById('imp').click();return;
+  case 'ord':V.ord=!V.ord;break;
+  case 'mv':{const i=+el.dataset.i,j=i+ +el.dataset.d;[sh.songs[i],sh.songs[j]]=[sh.songs[j],sh.songs[i]];break}
+  case 'rmSong':if(!confirmTap(el,'r'+el.dataset.i))return;sh.songs.splice(+el.dataset.i,1);break;
+  case 'pick':V.s='pick';V.q='';break;
+  case 'addLib':{const src=S.library[el.dataset.id];sh.songs.push(Object.assign(clone(src),{id:uid(),libId:src.id,segue:false}));V.s='show';break}
+  case 'newSong':{const ns=newSongObj();ns.libId=uid();ns.segue=false;sh.songs.push(ns);syncLib(ns);V.s='song';V.i=sh.songs.length-1;V.lib=null;V.edit=true;break}
+  case 'newLib':{const ns=newSongObj();S.library[ns.id]=ns;V={s:'song',lib:ns.id,edit:true,q:'',here:-1};break}
+  case 'openLib':V={s:'song',lib:el.dataset.id,edit:false,q:'',here:-1};break;
+  case 'delLib':if(!confirmTap(el,'l'+el.dataset.id))return;delete S.library[el.dataset.id];break;
+  case 'openSong':V.s='song';V.i=+el.dataset.i;V.lib=null;V.edit=false;V.here=-1;scrollTo(0,0);break;
+  case 'back':mStop();if(V.lib){V={s:'lib',edit:false,q:'',here:-1}}else{V.s='show';V.edit=false}break;
+  case 'go':mStop();V.i+= +el.dataset.d;V.here=-1;scrollTo(0,0);break;
+  case 'edit':if(V.edit&&s)syncLib(s);V.edit=!V.edit;break;
+  case 'metro':M.on?mStop():mStart(s);return;
+  case 'here':V.here=V.here===+el.dataset.k?-1:+el.dataset.k;document.querySelectorAll('.box').forEach((b,k)=>b.classList.toggle('here',k===V.here));return;
+  case 'tap':{const t=performance.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>1){const iv=(taps[taps.length-1]-taps[0])/(taps.length-1);s.bpm=Math.round(60000/iv);const inp=document.querySelector('[data-f=bpm]');if(inp)inp.value=s.bpm;document.querySelector('.bpm').firstChild.nodeValue=s.bpm;syncLib(s);save()}return}
+  case 'addSec':{const last=s.sections[s.sections.length-1];s.sections.push(sec(last&&last.type==='verse'?'chorus':'verse','','',''));syncLib(s);break}
+  case 'secMv':{const k=+el.dataset.k,j=k+ +el.dataset.d;[s.sections[k],s.sections[j]]=[s.sections[j],s.sections[k]];syncLib(s);break}
+  case 'secDup':{const k=+el.dataset.k;const c=clone(s.sections[k]);c.id=uid();s.sections.splice(k+1,0,c);syncLib(s);break}
+  case 'secDel':if(!confirmTap(el,'d'+el.dataset.k))return;s.sections.splice(+el.dataset.k,1);syncLib(s);break;
+  default:return}
+  S.sample=S.sample&&!['newShow','newSong','newLib','addSec'].includes(a);
+  save();render()});
+
+document.addEventListener('input',e=>{
+  const t=e.target,s=V.s==='song'?curSong():null;
+  if(t.id==='q'){V.q=t.value;const pos=t.selectionStart;render();const q=document.getElementById('q');q.focus();q.setSelectionRange(pos,pos);return}
+  if(t.dataset.sf){const sh=getShow();sh[t.dataset.sf]=t.value;save();return}
+  if(t.dataset.a==='segue'){getShow().songs[+t.dataset.i].segue=t.checked;save();render();return}
+  if(!s)return;
+  if(t.dataset.f){const f=t.dataset.f;s[f]=t.type==='checkbox'?t.checked:(f==='bpm'||f==='sig')?(+t.value||''):t.value;
+    if(f==='bpm'){mStop();document.querySelector('.bpm').firstChild.nodeValue=t.value}
+    if(f==='title')document.querySelector('.stitle').textContent=t.value||'ללא שם';
+    if(f==='sig'||f==='segue')render();
+    syncLib(s);save();return}
+  if(t.dataset.sf2){const x=s.sections[+t.dataset.k],f=t.dataset.sf2;
+    if(f.startsWith('brk.')){x.brk[f.slice(4)]=t.type==='checkbox'?t.checked:t.value}else x[f]=f==='bars'?(t.value===''?'':+t.value):t.value;
+    syncLib(s);save();if(f==='type'||f==='brk.on')render();return}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.shows||!d.library)throw 0;S=d;S.set=Object.assign({light:false,mono:false,mode:'count',bars:4,sound:true},S.set||{});saveNow();V={s:'home',edit:false,q:'',here:-1};render();toast('הגיבוי נטען')}catch(x){toast('הקובץ לא תקין')}};r.readAsText(f)}});
+function doExport(){
+  saveNow();const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='setlist-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('קובץ הגיבוי נוצר')}
+function toast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;z-index:20';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+window.addEventListener('pagehide',saveNow);
+
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
