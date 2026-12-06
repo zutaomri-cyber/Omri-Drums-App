@@ -55,44 +55,50 @@ h2{font-size:22px;margin:28px 0 12px}
 .form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 .note{font-size:13px;color:var(--mute);margin-top:22px}
 /* song screen */
-.head{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 10px) max(4vw,16px,env(safe-area-inset-right,0px)) 12px max(4vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);transition:background .06s}
+.head{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 8px) max(4vw,16px,env(safe-area-inset-right,0px)) 8px max(4vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);transition:background .06s}
 .head.f1{background:color-mix(in srgb,var(--beat) 38%,var(--bg))}
 .head.f{background:color-mix(in srgb,var(--beat) 12%,var(--bg))}
 .hin{max-width:900px;margin:0 auto}
 .hrow{display:flex;gap:12px;align-items:center}
 .pos{font-size:15px;color:var(--mute);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.stitle{font-size:clamp(26px,4.4vw,38px);font-weight:800;line-height:1.08;letter-spacing:-.02em;flex:1}
-.metro{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;margin-top:10px}
-.bpm{font-size:clamp(52px,9vw,76px);font-weight:900;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.stitle{font-size:clamp(22px,3.6vw,32px);font-weight:800;line-height:1.08;letter-spacing:-.02em;flex:1}
+.metro{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:4px}
+.bpm{font-size:clamp(40px,7vw,58px);font-weight:900;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .bpm small{display:block;font-size:13px;font-weight:700;color:var(--mute);letter-spacing:0;margin-top:4px}
 .dots{display:flex;gap:10px;justify-content:center;align-items:center}
-.dot{width:clamp(26px,5vw,40px);aspect-ratio:1;border-radius:50%;border:3px solid var(--line);transition:background .05s}
+.dot{width:clamp(20px,4vw,32px);aspect-ratio:1;border-radius:50%;border:3px solid var(--line);transition:background .05s}
 .dot.on{background:var(--beat);border-color:var(--beat)}
 .dot.on.a{box-shadow:0 0 0 5px color-mix(in srgb,var(--beat) 35%,transparent)}
-.mctl{display:grid;gap:6px;justify-items:stretch}
-.play{min-width:150px;min-height:58px;font-size:20px;background:var(--beat);color:#111;border-radius:14px}
+.mctl{display:grid;gap:6px;justify-items:stretch;min-width:270px}
+.play{min-width:140px;min-height:48px;font-size:18px;background:var(--beat);color:#111;border-radius:14px}
 .play.stop{background:var(--brk);color:#fff}
 .mopts{display:flex;gap:6px}
 .mopts button{min-height:36px;padding:4px 10px;font-size:14px;flex:1;white-space:nowrap}
 .mopts button.sel{background:var(--ink);color:var(--bg)}
 .mcount{font-size:14px;color:var(--mute);text-align:center;min-height:20px;font-weight:700}
-.next{margin-top:8px;font-size:15px;color:var(--mute)}
+.next{margin-top:4px;font-size:14px;color:var(--mute)}
 .next b{color:var(--ink)}
-.gnote{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:12px 16px;font-size:18px;margin:16px 0 4px;white-space:pre-wrap}
-.boxes{display:grid;gap:12px;margin-top:16px}
-.box{--c:var(--mute);background:color-mix(in srgb,var(--c) 15%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-inline-start:10px solid var(--c);border-radius:14px;overflow:hidden}
+.sbody{padding-top:10px;font-size:20px}
+.gnote{background:var(--panel);border:1px dashed var(--line);border-radius:.6em;padding:.35em .7em;font-size:.85em;margin-bottom:.5em;white-space:pre-wrap}
+.boxes{display:grid;gap:.35em}
+.boxes.two{grid-auto-flow:column;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}
+.box{--c:var(--mute);background:color-mix(in srgb,var(--c) 15%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:.5em;overflow:hidden}
+.box.edb{border-inline-start:.4em solid var(--c)}
+.brow{display:grid;grid-template-columns:4.4em minmax(0,1fr)}
+.tag{background:var(--c);color:#111;font-weight:900;font-size:.8em;line-height:1.1;display:flex;align-items:center;justify-content:center;text-align:center;padding:.3em .25em}
+.mono .tag{background:color-mix(in srgb,var(--ink) 18%,var(--panel));color:var(--ink)}
 .mono .box{--c:var(--mute)!important}
-.bin{padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline}
-.btype{font-size:14px;font-weight:800;color:var(--c);grid-column:1/-1}
+.bin{padding:.3em .65em;display:grid;grid-template-columns:1fr auto;gap:0 .8em;align-items:baseline}
+.btype{font-size:.55em;font-weight:800;color:var(--c);margin-inline-end:.5em;vertical-align:.15em}
 .mono .btype{color:var(--mute)}
-.bname{font-size:clamp(24px,3.8vw,30px);font-weight:800;line-height:1.15}
-.bars{font-size:clamp(22px,3.4vw,28px);font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bars small{font-size:14px;font-weight:700;color:var(--mute)}
-.bnote{grid-column:1/-1;font-size:19px;margin-top:4px;white-space:pre-wrap}
+.bname{font-size:1.2em;font-weight:800;line-height:1.2}
+.bars{font-size:1.1em;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars small{font-size:.6em;font-weight:700;color:var(--mute)}
+.bnote{grid-column:1/-1;font-size:.95em;line-height:1.3;white-space:pre-wrap}
 .box.here{outline:4px solid var(--beat);outline-offset:2px}
-.brk{background:repeating-linear-gradient(-45deg,var(--brk) 0 16px,var(--brk2) 16px 32px);color:#fff;padding:10px 18px;font-size:22px;font-weight:900;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.brk span{font-weight:700;font-size:19px}
-.segend{margin-top:14px;border:3px solid var(--beat);border-radius:14px;padding:14px 18px;font-size:22px;font-weight:800;color:var(--beat);text-align:center}
+.brk{background:repeating-linear-gradient(-45deg,var(--brk) 0 .6em,var(--brk2) .6em 1.2em);color:#fff;padding:.15em .65em;font-size:1em;font-weight:900;display:flex;gap:.6em;align-items:baseline;flex-wrap:wrap;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.brk span{font-weight:700;font-size:.9em}
+.segend{margin-top:.5em;border:3px solid var(--beat);border-radius:.6em;padding:.3em .7em;font-size:1em;font-weight:800;color:var(--beat);text-align:center}
 .foot{position:fixed;inset:auto 0 0 0;z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px max(4vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(4vw,16px,env(safe-area-inset-left,0px))}
 .foot .fin{max-width:900px;margin:0 auto;display:flex;gap:10px}
 .foot button{min-height:60px;font-size:19px}
@@ -106,7 +112,7 @@ h2{font-size:22px;margin:28px 0 12px}
 .chk input{width:22px;height:22px}
 .edbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .empty{padding:30px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
-@media(max-width:600px){.metro{grid-template-columns:auto 1fr}.mctl{grid-column:1/-1}.play{min-width:0}}
+@media(max-width:600px){.metro{grid-template-columns:auto 1fr;gap:8px}.mctl{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center}.play{min-width:110px;min-height:42px}.mctl{min-width:0}.foot button{font-size:16px;min-height:52px;white-space:nowrap;padding:8px 12px}.foot .nx{font-size:18px}.mcount{display:none}}
 </style>
 </head>
 <body>
@@ -115,6 +121,7 @@ h2{font-size:22px;margin:28px 0 12px}
 {
 const TYPES=[['intro','פתיח'],['verse','בית'],['chorus','פזמון'],['bridge','גשר'],['cpart','סי-פארט'],['inst','אינסטרומנטלי'],['outro','סיום']];
 const TN=Object.fromEntries(TYPES);
+const TS=Object.assign({},TN,{inst:'אינסט׳'});
 const KEY='drum-setlist-v1';
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -209,7 +216,17 @@ function render(){
   if(V.s!=='song'){mStop();wake(false)}
   app.innerHTML=V.s==='home'?home():V.s==='show'?showScr():V.s==='pick'?pick():V.s==='lib'?libScr():songScr();
   if(V.s==='song')wake(true);
-  paintM()}
+  paintM();fit()}
+function fit(){
+  const b=document.getElementById('sbody');if(!b)return;
+  const bx=b.querySelector('.boxes'),head=document.querySelector('.head'),foot=document.querySelector('.foot');
+  const avail=innerHeight-(head?head.offsetHeight:0)-(foot?foot.offsetHeight:0)-20,n=bx.children.length;
+  const ok=(cols,fs)=>{bx.classList.toggle('two',cols===2);bx.style.gridTemplateRows=cols===2?'repeat('+Math.ceil(n/2)+',auto)':'';b.style.fontSize=fs+'px';return b.scrollHeight<=avail};
+  const best=(cols,lo,hi)=>{if(!ok(cols,lo))return 0;if(ok(cols,hi))return hi;let a=lo,z=hi;for(let k=0;k<8;k++){const m=(a+z)/2;if(ok(cols,m))a=m;else z=m}return a};
+  let fs=best(1,16,28);if(fs){ok(1,fs);return}
+  if(innerWidth>=700&&n>3){fs=best(2,12,22);ok(2,fs||12);return}
+  fs=best(1,12,16);ok(1,fs||12)}
+let fitT;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fit,120)});
 
 function home(){
   const shows=[...S.shows].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
@@ -290,12 +307,12 @@ function songScr(){
       <div><label>הערה כללית לשיר</label><textarea data-f="note" rows="2">${esc(s.note)}</textarea></div>
       ${sh&&nx?`<label class="chk"><input type="checkbox" data-f="segue" ${s.segue?'checked':''}> מעבר ישר לשיר הבא</label>`:''}
     </div>
-    <div class="boxes">${s.sections.map((x,k)=>edBox(x,k,s.sections.length)).join('')}</div>
+    <div class="boxes" style="gap:12px;margin-top:16px">${s.sections.map((x,k)=>edBox(x,k,s.sections.length)).join('')}</div>
     <div class="edbar"><button class="pri" data-a="addSec">+ הוסף חלק</button></div>`;
   }else{
-    body=`${s.note?`<div class="gnote">${esc(s.note)}</div>`:''}
+    body=`<div class="sbody" id="sbody">${s.note?`<div class="gnote">${esc(s.note)}</div>`:''}
     <div class="boxes">${s.sections.map((x,k)=>box(x,k)).join('')||'<div class="empty">אין עדיין מבנה. לחץ "עריכה" כדי להוסיף חלקים.</div>'}</div>
-    ${s.segue&&nx?`<div class="segend">מעבר ישר ל${esc(nx.title)} · ${esc(nx.bpm)} BPM</div>`:''}`;
+    ${s.segue&&nx?`<div class="segend">מעבר ישר ל${esc(nx.title)} · ${esc(nx.bpm)} BPM</div>`:''}</div>`;
   }
   const foot=`<div class="foot"><div class="fin">
     <button class="ghost" data-a="back">→ ${V.lib?'ספרייה':'רשימה'}</button>
@@ -308,13 +325,14 @@ function box(x,k){
   const b=x.brk&&x.brk.on?`<div class="brk">ברייק <span>${esc(x.brk.note)}</span></div>`:'';
   return `<div class="box${V.here===k?' here':''}" style="--c:var(--${x.type})" data-a="here" data-k="${k}">
     ${x.brk&&x.brk.on&&x.brk.pos==='start'?b:''}
-    <div class="bin"><span class="btype">${x.name&&x.name.trim()!==TN[x.type]?TN[x.type]:''}</span><span class="bname">${esc(x.name)||TN[x.type]}</span>
-    <span class="bars">${x.bars?esc(x.bars)+' <small>תיבות</small>':''}</span>
-    ${x.note?`<div class="bnote">${esc(x.note)}</div>`:''}</div>
+    <div class="brow"><div class="tag">${TS[x.type]||''}</div>
+    <div class="bin"><div class="bname">${x.name&&x.name.trim()!==TN[x.type]?esc(x.name):''}</div>
+    <div class="bars">${x.bars?esc(x.bars)+' <small>תיבות</small>':''}</div>
+    ${x.note?`<div class="bnote">${esc(x.note)}</div>`:''}</div></div>
     ${x.brk&&x.brk.on&&x.brk.pos!=='start'?b:''}</div>`}
 
 function edBox(x,k,n){
-  return `<div class="box" style="--c:var(--${x.type})"><div class="ed" style="border:0;border-radius:0;background:transparent">
+  return `<div class="box edb" style="--c:var(--${x.type})"><div class="ed" style="border:0;border-radius:0;background:transparent">
     <div class="g"><div><label>סוג החלק</label><select data-sf2="type" data-k="${k}">${TYPES.map(([v,t])=>`<option value="${v}" ${x.type===v?'selected':''}>${t}</option>`).join('')}</select></div>
     <div><label>שם (חופשי)</label><input data-sf2="name" data-k="${k}" value="${esc(x.name)}" placeholder="${TN[x.type]}"></div>
     <div><label>תיבות</label><input type="number" inputmode="numeric" min="0" data-sf2="bars" data-k="${k}" value="${esc(x.bars)}" placeholder="לא חובה"></div></div>
